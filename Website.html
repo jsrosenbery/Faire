@@ -1,469 +1,678 @@
-import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarpi's Design Emporium</title>
+  <meta name="description" content="Custom engraved cutting boards and gift-ready wood pieces from Jarpi's Design Emporium." />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-soft: #fffaf3;
+      --card: #ffffff;
+      --text: #2f241d;
+      --muted: #756459;
+      --line: #e7ddd2;
+      --accent: #3b2c22;
+      --accent-2: #8c5e3c;
+      --highlight: #f2e4cf;
+      --shadow: 0 10px 30px rgba(59, 44, 34, 0.08);
+      --radius: 22px;
+      --max: 1180px;
+    }
 
-const boardSizes = [
-  {
-    name: "Small Square",
-    price: "$20",
-    note: "Great for quick gifts, decor, and smaller sayings.",
-    dimensions: "Compact board format",
-  },
-  {
-    name: "Wine Bottle Board",
-    price: "$27",
-    note: "Perfect for charcuterie styling and hostess gifts.",
-    dimensions: "Bottle-shaped serving board",
-  },
-  {
-    name: "Handled Medium Arc",
-    price: "$35",
-    note: "The sweet spot for everyday kitchen use and display.",
-    dimensions: "Mid-size handled board",
-  },
-  {
-    name: "Large Handled",
-    price: "$40",
-    note: "Best for statement engraving, weddings, and housewarming gifts.",
-    dimensions: "Large serving and prep board",
-  },
-];
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #fffdf9 0%, var(--bg) 100%);
+      line-height: 1.55;
+    }
 
-const featuredBoards = [
-  {
-    id: "custom-engraved-cutting-board",
-    title: "Custom Engraved Cutting Board",
-    image: "https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg",
-    tag: "Best seller",
-    desc: "Built for names, recipes, monograms, and celebration pieces that actually feel personal.",
-  },
-  {
-    id: "barn-life-cutting-board",
-    title: "Barn Life Cutting Board",
-    image: "https://cdn.faire.com/fastly/dc4dcf533ad2cd05aae5517b543e6ed2fd6f5683a6223ecba417862a37856836.png",
-    tag: "Rustic vibe",
-    desc: "A farmhouse-leaning look with warm wood tones and a cozy, country-shop feel.",
-  },
-  {
-    id: "aim-higher-dream-bigger",
-    title: "Aim Higher Dream Bigger",
-    image: "https://cdn.faire.com/fastly/382c83e081372e060252356af2ffddfd63683dd723eea19bf878ded3179d6eb7.png",
-    tag: "Inspirational",
-    desc: "A giftable design with a little lift in its sails, great for graduates and new beginnings.",
-  },
-  {
-    id: "wine-bottle-board",
-    title: "Wine Bottle Board",
-    image: "https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg",
-    tag: "Entertaining",
-    desc: "Designed for gatherings, grazing tables, and a touch of engraved flair at girls’ night or holidays.",
-  },
-];
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
 
-const faqs = [
-  {
-    q: "What can I engrave?",
-    a: "Names, dates, family recipes, logos, short messages, and custom design concepts. Jarpi’s can help refine the layout before production.",
-  },
-  {
-    q: "Are these boards decorative or usable?",
-    a: "They can be used as serving or display pieces. Many customers choose one side for engraving and the reverse for light use.",
-  },
-  {
-    q: "Do you offer bulk or event orders?",
-    a: "Yes. Wedding favors, realtor gifts, anniversary runs, employee appreciation pieces, and market inventory are all a good fit.",
-  },
-  {
-    q: "How do customers order?",
-    a: "The simplest path is message-based ordering to start, then later this site can be upgraded with checkout, deposits, and gallery pages.",
-  },
-];
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
 
-function IconWrap({ children }) {
-  return (
-    <span className="inline-flex h-5 w-5 items-center justify-center text-base leading-none">
-      {children}
-    </span>
-  );
-}
+    .pill {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+    }
 
-function SearchIcon() {
-  return <IconWrap>🔎</IconWrap>;
-}
+    .hero {
+      padding: 40px 0 56px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(242, 228, 207, 0.8), transparent 25%),
+        radial-gradient(circle at 90% 0%, rgba(244, 218, 188, 0.7), transparent 28%),
+        linear-gradient(135deg, #fffaf4, #f8f1e8);
+    }
 
-function SparklesIcon() {
-  return <IconWrap>✨</IconWrap>;
-}
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
 
-function TreesIcon() {
-  return <IconWrap>🌲</IconWrap>;
-}
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      font-size: clamp(38px, 5vw, 64px);
+      line-height: 1.02;
+      margin: 16px 0;
+    }
+    h2 {
+      font-size: clamp(28px, 3.5vw, 42px);
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+    .lede {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 680px;
+    }
 
-function GiftIcon() {
-  return <IconWrap>🎁</IconWrap>;
-}
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 28px 0 18px;
+    }
 
-function RulerIcon() {
-  return <IconWrap>📏</IconWrap>;
-}
+    .button {
+      display: inline-block;
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .button.alt {
+      background: rgba(255,255,255,0.75);
+      color: var(--accent);
+      border-color: var(--line);
+      box-shadow: none;
+    }
 
-function HeartHandshakeIcon() {
-  return <IconWrap>🤝</IconWrap>;
-}
+    .feature-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
 
-function MailIcon() {
-  return <IconWrap>✉️</IconWrap>;
-}
+    .mini-card, .card {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
 
-function PhoneIcon() {
-  return <IconWrap>☎️</IconWrap>;
-}
+    .mini-card {
+      padding: 18px;
+      font-size: 14px;
+    }
 
-function InstagramIcon() {
-  return <IconWrap>📸</IconWrap>;
-}
+    .hero-image-wrap {
+      position: relative;
+    }
 
-function SafeImage({ src, alt, className }) {
-  const [hasError, setHasError] = useState(false);
+    .price-badge {
+      position: absolute;
+      top: -14px;
+      left: -8px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      z-index: 2;
+    }
 
-  if (hasError) {
-    return (
-      <div
-        className={`${className} flex items-center justify-center bg-stone-200 text-center text-sm text-stone-500`}
-        role="img"
-        aria-label={alt}
-      >
-        Image unavailable
+    .hero-image {
+      border-radius: 30px;
+      overflow: hidden;
+      background: #fff;
+      padding: 10px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(59, 44, 34, 0.12);
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 430px;
+      object-fit: cover;
+      border-radius: 22px;
+    }
+
+    section {
+      padding: 60px 0;
+    }
+
+    .section-intro {
+      max-width: 760px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+
+    .search {
+      width: 320px;
+      max-width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      background: #efe7db;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff7eb;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .sizes {
+      background: #fff;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .size-card {
+      padding: 22px;
+    }
+
+    .size-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .badge-soft {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--highlight);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+    }
+
+    .dark-card {
+      background: linear-gradient(135deg, #33251d, #5b4132);
+      color: white;
+      padding: 28px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .step {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .soft-card {
+      background: var(--bg-soft);
+      padding: 28px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .faq-card {
+      padding: 22px;
+      background: #fff;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .contact-card {
+      padding: 24px;
+      background: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    footer {
+      padding: 26px 0 40px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 24px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .split,
+      .contact-grid,
+      .grid-4,
+      .grid-3,
+      .faq-grid,
+      .feature-row,
+      .steps {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-image img { height: 340px; }
+    }
+
+    @media (max-width: 700px) {
+      .hero-grid,
+      .split,
+      .contact-grid,
+      .grid-4,
+      .grid-3,
+      .faq-grid,
+      .feature-row,
+      .steps,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .price-badge {
+        position: static;
+        display: inline-block;
+        margin-bottom: 12px;
+      }
+
+      .hero { padding-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Handcrafted engraving, gift-ready charm</span>
+        <h1>Jarpi's Design Emporium</h1>
+        <p class="lede">Custom engraved boards with warmth, personality, and a clean little web porch, just enough to satisfy your Faire presence requirement without becoming a second full-time job.</p>
+
+        <div class="hero-actions">
+          <a class="button" href="#featured-boards">Shop Boards</a>
+          <a class="button alt" href="#contact">Request a Custom Design</a>
+        </div>
+
+        <div class="feature-row">
+          <div class="mini-card"><strong>✨ Custom-ready</strong><br><span class="muted">Names, recipes, sayings, and event pieces.</span></div>
+          <div class="mini-card"><strong>🎁 Giftable</strong><br><span class="muted">Perfect for weddings, housewarmings, and holidays.</span></div>
+          <div class="mini-card"><strong>🌲 Rustic style</strong><br><span class="muted">Natural textures and cozy handcrafted presentation.</span></div>
+        </div>
       </div>
-    );
-  }
 
-  return <img src={src} alt={alt} className={className} onError={() => setHasError(true)} />;
-}
-
-function validateData() {
-  const tests = [
-    {
-      name: "featured boards have unique ids",
-      pass: new Set(featuredBoards.map((board) => board.id)).size === featuredBoards.length,
-    },
-    {
-      name: "board sizes include prices",
-      pass: boardSizes.every((size) => typeof size.price === "string" && size.price.trim().length > 0),
-    },
-    {
-      name: "faq entries have question and answer",
-      pass: faqs.every((faq) => faq.q && faq.a),
-    },
-  ];
-
-  return tests;
-}
-
-export default function JarpisDesignEmporiumWebsite() {
-  const [query, setQuery] = useState("");
-
-  const filteredBoards = useMemo(() => {
-    if (!query.trim()) return featuredBoards;
-    const q = query.toLowerCase();
-    return featuredBoards.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.tag.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q)
-    );
-  }, [query]);
-
-  const testResults = useMemo(() => validateData(), []);
-  const hasFailingTests = testResults.some((test) => !test.pass);
-
-  return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
-      <section className="relative overflow-hidden border-b border-stone-200 bg-gradient-to-br from-amber-50 via-stone-50 to-orange-100">
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute -top-16 left-10 h-56 w-56 rounded-full bg-amber-200 blur-3xl" />
-          <div className="absolute right-0 top-10 h-72 w-72 rounded-full bg-orange-200 blur-3xl" />
-          <div className="absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-rose-100 blur-3xl" />
+      <div class="hero-image-wrap">
+        <div class="price-badge">
+          <div class="muted" style="font-size:12px; letter-spacing:.12em; text-transform:uppercase;">Starting at</div>
+          <div style="font-size:30px; font-weight:700;">$20</div>
         </div>
-
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-10 md:px-10 lg:grid-cols-2 lg:items-center lg:py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
-            <Badge className="rounded-full bg-stone-900 px-4 py-1 text-sm text-white hover:bg-stone-900">
-              Handcrafted engraving, gift-ready charm
-            </Badge>
-
-            <div className="space-y-3">
-              <h1 className="text-4xl font-semibold tracking-tight text-stone-900 md:text-6xl">
-                Jarpi’s Design Emporium
-              </h1>
-              <p className="max-w-xl text-lg leading-8 text-stone-700 md:text-xl">
-                Custom engraved boards with warmth, personality, and just enough woodsy sparkle to make a kitchen feel a little more storied.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <a href="#featured-boards">
-                <Button className="rounded-2xl bg-stone-900 px-6 py-6 text-base text-white hover:bg-stone-800">
-                  Shop Boards
-                </Button>
-              </a>
-              <a href="#contact">
-                <Button variant="outline" className="rounded-2xl border-stone-300 bg-white/70 px-6 py-6 text-base">
-                  Request a Custom Design
-                </Button>
-              </a>
-            </div>
-
-            <div className="grid max-w-xl grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-              <Card className="rounded-2xl border-stone-200 bg-white/70 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="mb-2 flex items-center gap-2 text-sm text-stone-500"><SparklesIcon /> Custom-ready</div>
-                  <p className="text-sm text-stone-700">Names, recipes, sayings, logos, and event pieces.</p>
-                </CardContent>
-              </Card>
-              <Card className="rounded-2xl border-stone-200 bg-white/70 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="mb-2 flex items-center gap-2 text-sm text-stone-500"><GiftIcon /> Giftable</div>
-                  <p className="text-sm text-stone-700">Perfect for weddings, housewarmings, and holidays.</p>
-                </CardContent>
-              </Card>
-              <Card className="rounded-2xl border-stone-200 bg-white/70 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="mb-2 flex items-center gap-2 text-sm text-stone-500"><TreesIcon /> Rustic style</div>
-                  <p className="text-sm text-stone-700">Natural textures and cozy, handcrafted presentation.</p>
-                </CardContent>
-              </Card>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7 }}
-            className="relative"
-          >
-            <div className="absolute -left-4 -top-4 hidden rounded-2xl bg-white px-4 py-3 shadow-lg md:block">
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Starting at</p>
-              <p className="text-2xl font-semibold text-stone-900">$20</p>
-            </div>
-            <div className="overflow-hidden rounded-[2rem] border border-stone-200 bg-white p-3 shadow-2xl">
-              <SafeImage
-                src="https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg"
-                alt="Custom engraved cutting board"
-                className="h-[420px] w-full rounded-[1.5rem] object-cover"
-              />
-            </div>
-          </motion.div>
+        <div class="hero-image">
+          <img src="https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg" alt="Custom engraved cutting board" onerror="this.style.display='none'">
         </div>
-      </section>
-
-      <section id="featured-boards" className="mx-auto max-w-7xl px-6 py-14 md:px-10">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="mb-2 text-sm uppercase tracking-[0.25em] text-stone-500">Shop the collection</p>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Featured boards</h2>
-            <p className="mt-3 max-w-2xl text-stone-600">
-              A storefront starter set built around the engraved board styles and size options from your uploaded catalog.
-            </p>
-          </div>
-          <div className="relative w-full md:w-80">
-            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400">
-              <SearchIcon />
-            </div>
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search styles"
-              className="rounded-2xl border-stone-300 bg-white pl-10"
-            />
-          </div>
-        </div>
-
-        {hasFailingTests && (
-          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            One or more internal content checks failed. Review the board data before publishing.
-          </div>
-        )}
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {filteredBoards.map((board) => (
-            <motion.div key={board.id} whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="h-full overflow-hidden rounded-[1.75rem] border-stone-200 bg-white shadow-sm">
-                <div className="relative h-64 overflow-hidden">
-                  <SafeImage src={board.image} alt={board.title} className="h-full w-full object-cover" />
-                  <Badge className="absolute left-4 top-4 rounded-full bg-white/90 text-stone-900 shadow-sm hover:bg-white">
-                    {board.tag}
-                  </Badge>
-                </div>
-                <CardContent className="space-y-3 p-5">
-                  <h3 className="text-lg font-semibold">{board.title}</h3>
-                  <p className="text-sm leading-6 text-stone-600">{board.desc}</p>
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-sm text-stone-500">Multiple sizes available</span>
-                    <span className="text-base font-semibold">From $20</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-
-        {filteredBoards.length === 0 && (
-          <div className="mt-6 rounded-[1.75rem] border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">
-            No boards matched that search. Try words like rustic, custom, or wine.
-          </div>
-        )}
-      </section>
-
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto max-w-7xl px-6 py-14 md:px-10">
-          <div className="mb-8 max-w-3xl">
-            <p className="mb-2 text-sm uppercase tracking-[0.25em] text-stone-500">Board options</p>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Choose your canvas</h2>
-            <p className="mt-3 text-stone-600">
-              These are the engraving board options reflected in your product sheet. Clean pricing, clear choices, no maze of dropdown goblins.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {boardSizes.map((size) => (
-              <Card key={size.name} className="rounded-[1.75rem] border-stone-200 bg-stone-50 shadow-sm">
-                <CardContent className="space-y-4 p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-stone-600"><RulerIcon /> Size</div>
-                    <Badge variant="secondary" className="rounded-full">{size.price}</Badge>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold">{size.name}</h3>
-                    <p className="mt-1 text-sm text-stone-500">{size.dimensions}</p>
-                  </div>
-                  <p className="text-sm leading-6 text-stone-600">{size.note}</p>
-                  <a href="#contact">
-                    <Button variant="outline" className="w-full rounded-2xl border-stone-300 bg-white">Select this size</Button>
-                  </a>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-14 md:px-10">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Card className="rounded-[2rem] border-stone-200 bg-gradient-to-br from-stone-900 to-stone-700 text-white shadow-xl">
-            <CardContent className="p-8 md:p-10">
-              <p className="mb-2 text-sm uppercase tracking-[0.25em] text-stone-300">How it works</p>
-              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">From idea to engraved keepsake</h2>
-              <div className="mt-8 grid gap-5 md:grid-cols-3">
-                <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
-                  <div className="mb-3 text-sm text-stone-300">01</div>
-                  <h3 className="mb-2 font-semibold">Pick a board</h3>
-                  <p className="text-sm leading-6 text-stone-200">Choose the size and shape that fits the gift, kitchen, or event vibe.</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
-                  <div className="mb-3 text-sm text-stone-300">02</div>
-                  <h3 className="mb-2 font-semibold">Share your vision</h3>
-                  <p className="text-sm leading-6 text-stone-200">Send wording, names, recipe cards, logo files, or inspiration screenshots.</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
-                  <div className="mb-3 text-sm text-stone-300">03</div>
-                  <h3 className="mb-2 font-semibold">Approve and engrave</h3>
-                  <p className="text-sm leading-6 text-stone-200">Once the layout feels right, the wood gets its glow-up and heads to its new home.</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-[2rem] border-stone-200 bg-amber-50 shadow-sm">
-            <CardContent className="space-y-4 p-8">
-              <div className="flex items-center gap-2 text-stone-600"><HeartHandshakeIcon /> Why customers order</div>
-              <h3 className="text-2xl font-semibold tracking-tight">Made for meaningful gifting</h3>
-              <ul className="space-y-3 text-sm leading-6 text-stone-700">
-                <li>Wedding and anniversary keepsakes</li>
-                <li>Realtor and closing gifts</li>
-                <li>Mother’s Day and holiday kitchen pieces</li>
-                <li>Recipe engravings from handwritten cards</li>
-                <li>Branded gifts for teams or events</li>
-              </ul>
-              <a href="#contact">
-                <Button className="w-full rounded-2xl bg-stone-900 text-white hover:bg-stone-800">Start a custom order</Button>
-              </a>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      <section className="border-y border-stone-200 bg-stone-100">
-        <div className="mx-auto max-w-7xl px-6 py-14 md:px-10">
-          <div className="mb-8 max-w-3xl">
-            <p className="mb-2 text-sm uppercase tracking-[0.25em] text-stone-500">Frequently asked</p>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Questions people usually bring to the cutting board campfire</h2>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            {faqs.map((faq) => (
-              <Card key={faq.q} className="rounded-[1.75rem] border-stone-200 bg-white shadow-sm">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold">{faq.q}</h3>
-                  <p className="mt-3 text-sm leading-6 text-stone-600">{faq.a}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="mx-auto max-w-7xl px-6 py-14 md:px-10">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="space-y-4">
-            <p className="text-sm uppercase tracking-[0.25em] text-stone-500">Get in touch</p>
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Let’s build your first storefront</h2>
-            <p className="max-w-xl text-stone-600">
-              This version is designed as a free starter website, polished enough to share now, flexible enough to grow later with checkout, testimonials, a gallery, and seasonal collections.
-            </p>
-            <div className="space-y-3 pt-4 text-sm text-stone-700">
-              <div className="flex items-center gap-3"><MailIcon /> jsrosenbery@yahoo.com</div>
-              <div className="flex items-center gap-3"><PhoneIcon /> Custom engraved boards for Faire presence and direct inquiries</div>
-              <div className="flex items-center gap-3"><InstagramIcon /> Email-based ordering and questions</div>
-            </div>
-          </div>
-
-          <Card className="rounded-[2rem] border-stone-200 bg-white shadow-sm">
-            <CardContent className="p-6 md:p-8">
-              <form
-                action="mailto:jsrosenbery@yahoo.com" encType="text/plain"
-                method="POST"
-                className="grid gap-4 md:grid-cols-2"
-              >
-              <Input name="name" className="rounded-2xl border-stone-300" placeholder="Your name" />
-              <Input name="email" type="email" className="rounded-2xl border-stone-300" placeholder="Email address" />
-              <Input name="board" className="rounded-2xl border-stone-300 md:col-span-2" placeholder="What board are you interested in?" />
-              <Textarea name="details" className="min-h-[150px] rounded-2xl border-stone-300 md:col-span-2" placeholder="Tell Jarpi’s what you want engraved, what event it’s for, or what style you’re imagining." />
-              <input type="hidden" name="subject" value="New Jarpi's Design Emporium inquiry" />
-                <Button type="submit" className="rounded-2xl bg-stone-900 text-white hover:bg-stone-800 md:col-span-2">Send inquiry</Button>
-              </form>
-              <p className="mt-4 text-xs leading-5 text-stone-500">
-                This form opens an email draft to jsrosenbery@yahoo.com, which keeps setup simple for a free launch.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      <footer className="border-t border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-8 text-sm text-stone-500 md:flex-row md:items-center md:justify-between md:px-10">
-          <p>© 2026 Jarpi’s Design Emporium</p>
-          <p>Custom engraved boards, crafted with heart and a little sawdust poetry.</p>
-        </div>
-      </footer>
+      </div>
     </div>
-  );
-}
+  </header>
+
+  <section id="featured-boards">
+    <div class="container">
+      <div class="toolbar">
+        <div class="section-intro">
+          <div class="eyebrow">Shop the collection</div>
+          <h2>Featured boards</h2>
+          <p class="muted">A simple storefront starter set built around engraved board styles and size options. Enough to look real, clean, and business-ready.</p>
+        </div>
+        <input id="searchInput" class="search" type="text" placeholder="Search styles">
+      </div>
+
+      <div id="boardGrid" class="grid-4">
+        <article class="card board-card" data-search="custom engraved cutting board best seller personal names recipes monograms celebration">
+          <img src="https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg" alt="Custom Engraved Cutting Board" onerror="this.style.display='none'">
+          <div class="card-body">
+            <span class="tag">Best seller</span>
+            <h3>Custom Engraved Cutting Board</h3>
+            <p class="muted">Built for names, recipes, monograms, and celebration pieces that actually feel personal.</p>
+            <div class="price-row"><span class="muted">Multiple sizes available</span><strong>From $20</strong></div>
+          </div>
+        </article>
+
+        <article class="card board-card" data-search="barn life cutting board rustic vibe farmhouse warm wood country">
+          <img src="https://cdn.faire.com/fastly/dc4dcf533ad2cd05aae5517b543e6ed2fd6f5683a6223ecba417862a37856836.png" alt="Barn Life Cutting Board" onerror="this.style.display='none'">
+          <div class="card-body">
+            <span class="tag">Rustic vibe</span>
+            <h3>Barn Life Cutting Board</h3>
+            <p class="muted">A farmhouse-leaning look with warm wood tones and a cozy, country-shop feel.</p>
+            <div class="price-row"><span class="muted">Multiple sizes available</span><strong>From $20</strong></div>
+          </div>
+        </article>
+
+        <article class="card board-card" data-search="aim higher dream bigger inspirational graduate new beginnings giftable">
+          <img src="https://cdn.faire.com/fastly/382c83e081372e060252356af2ffddfd63683dd723eea19bf878ded3179d6eb7.png" alt="Aim Higher Dream Bigger" onerror="this.style.display='none'">
+          <div class="card-body">
+            <span class="tag">Inspirational</span>
+            <h3>Aim Higher Dream Bigger</h3>
+            <p class="muted">A giftable design with a little lift in its sails, great for graduates and new beginnings.</p>
+            <div class="price-row"><span class="muted">Multiple sizes available</span><strong>From $20</strong></div>
+          </div>
+        </article>
+
+        <article class="card board-card" data-search="wine bottle board entertaining charcuterie hostess gatherings grazing tables">
+          <img src="https://cdn.faire.com/fastly/9afbd462098cb84aa6e54c4bbb3113d0daae4999811aac2bd661ede477790dd5.jpeg" alt="Wine Bottle Board" onerror="this.style.display='none'">
+          <div class="card-body">
+            <span class="tag">Entertaining</span>
+            <h3>Wine Bottle Board</h3>
+            <p class="muted">Designed for gatherings, grazing tables, and a touch of engraved flair for hosting moments.</p>
+            <div class="price-row"><span class="muted">Multiple sizes available</span><strong>From $27</strong></div>
+          </div>
+        </article>
+      </div>
+
+      <div id="emptyState" class="empty-state">No boards matched that search. Try words like rustic, custom, or wine.</div>
+    </div>
+  </section>
+
+  <section class="sizes">
+    <div class="container">
+      <div class="section-intro">
+        <div class="eyebrow">Board options</div>
+        <h2>Choose your canvas</h2>
+        <p class="muted">These can be adjusted anytime by editing the text in this file. It is a small storefront, not a labyrinth.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="mini-card size-card">
+          <div class="size-top"><strong>📏 Small Square</strong><span class="badge-soft">$20</span></div>
+          <p class="muted">Compact board format</p>
+          <p>Great for quick gifts, decor, and smaller sayings.</p>
+          <a class="button alt" href="#contact">Select this size</a>
+        </article>
+
+        <article class="mini-card size-card">
+          <div class="size-top"><strong>📏 Wine Bottle Board</strong><span class="badge-soft">$27</span></div>
+          <p class="muted">Bottle-shaped serving board</p>
+          <p>Perfect for charcuterie styling and hostess gifts.</p>
+          <a class="button alt" href="#contact">Select this size</a>
+        </article>
+
+        <article class="mini-card size-card">
+          <div class="size-top"><strong>📏 Handled Medium Arc</strong><span class="badge-soft">$35</span></div>
+          <p class="muted">Mid-size handled board</p>
+          <p>The sweet spot for everyday kitchen use and display.</p>
+          <a class="button alt" href="#contact">Select this size</a>
+        </article>
+
+        <article class="mini-card size-card">
+          <div class="size-top"><strong>📏 Large Handled</strong><span class="badge-soft">$40</span></div>
+          <p class="muted">Large serving and prep board</p>
+          <p>Best for statement engraving, weddings, and housewarming gifts.</p>
+          <a class="button alt" href="#contact">Select this size</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container split">
+      <div class="card dark-card">
+        <div class="eyebrow" style="color:#d9c7ba;">How it works</div>
+        <h2>From idea to engraved keepsake</h2>
+        <div class="steps">
+          <div class="step"><strong>01</strong><br><br><strong>Pick a board</strong><br><span style="color:#efe4dc;">Choose the size and shape that fits the gift, kitchen, or event vibe.</span></div>
+          <div class="step"><strong>02</strong><br><br><strong>Share your vision</strong><br><span style="color:#efe4dc;">Send wording, names, recipe cards, or inspiration.</span></div>
+          <div class="step"><strong>03</strong><br><br><strong>Approve and engrave</strong><br><span style="color:#efe4dc;">Once the layout feels right, the wood gets its glow-up.</span></div>
+        </div>
+      </div>
+
+      <div class="card soft-card">
+        <div class="eyebrow">Why customers order</div>
+        <h2>Made for meaningful gifting</h2>
+        <ul>
+          <li>Wedding and anniversary keepsakes</li>
+          <li>Realtor and closing gifts</li>
+          <li>Mother's Day and holiday kitchen pieces</li>
+          <li>Recipe engravings from handwritten cards</li>
+          <li>Branded gifts for teams or events</li>
+        </ul>
+        <a class="button" href="#contact">Start a custom order</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#f8f3ec; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+    <div class="container">
+      <div class="section-intro">
+        <div class="eyebrow">Frequently asked</div>
+        <h2>Questions people usually bring to the cutting board campfire</h2>
+      </div>
+
+      <div class="faq-grid">
+        <article class="card faq-card">
+          <h3>What can I engrave?</h3>
+          <p class="muted">Names, dates, family recipes, logos, short messages, and custom design concepts.</p>
+        </article>
+        <article class="card faq-card">
+          <h3>Are these boards decorative or usable?</h3>
+          <p class="muted">They can be used as serving or display pieces. Many customers choose one side for engraving and the reverse for light use.</p>
+        </article>
+        <article class="card faq-card">
+          <h3>Do you offer bulk or event orders?</h3>
+          <p class="muted">Yes. Wedding favors, realtor gifts, anniversary runs, employee appreciation pieces, and market inventory are all a good fit.</p>
+        </article>
+        <article class="card faq-card">
+          <h3>How do customers order?</h3>
+          <p class="muted">The simplest path is email-based ordering and inquiry handling.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container contact-grid">
+      <div class="card contact-card">
+        <div class="eyebrow">Get in touch</div>
+        <h2>Let's build your first storefront</h2>
+        <p class="muted">This version is intentionally simple so it can sit on a free hosting plan and satisfy your Faire website requirement.</p>
+        <p><strong>✉️ Email:</strong><br><a href="mailto:jsrosenbery@yahoo.com">jsrosenbery@yahoo.com</a></p>
+        <p><strong>🪵 Business:</strong><br>Jarpi's Design Emporium</p>
+        <p><strong>🛍️ Ordering:</strong><br>Email-based inquiries and custom requests</p>
+      </div>
+
+      <div class="card contact-card">
+        <form action="mailto:jsrosenbery@yahoo.com" method="post" enctype="text/plain" class="form-grid">
+          <input type="hidden" name="subject" value="New Jarpi's Design Emporium inquiry">
+          <input type="text" name="name" placeholder="Your name" required>
+          <input type="email" name="email" placeholder="Email address" required>
+          <input class="full" type="text" name="board" placeholder="What board are you interested in?">
+          <textarea class="full" name="details" placeholder="Tell Jarpi's what you want engraved, what event it's for, or what style you're imagining."></textarea>
+          <button class="button full" type="submit" style="border:none; cursor:pointer;">Send inquiry</button>
+        </form>
+        <p class="muted" style="font-size:13px; margin-top:16px;">This form opens an email draft to jsrosenbery@yahoo.com. If you prefer, customers can also email you directly from the address above.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-row">
+      <div>© 2026 Jarpi's Design Emporium</div>
+      <div>Custom engraved boards, crafted with heart and a little sawdust poetry.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('searchInput');
+      const cards = Array.from(document.querySelectorAll('.board-card'));
+      const emptyState = document.getElementById('emptyState');
+
+      function filterCards() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const text = (card.getAttribute('data-search') || '').toLowerCase();
+          const match = !query || text.includes(query);
+          card.style.display = match ? '' : 'none';
+          if (match) visible += 1;
+        });
+
+        emptyState.style.display = visible === 0 ? 'block' : 'none';
+      }
+
+      searchInput.addEventListener('input', filterCards);
+      filterCards();
+
+      const tests = [
+        {
+          name: 'featured board cards exist',
+          pass: cards.length >= 4,
+        },
+        {
+          name: 'contact email is present',
+          pass: document.body.innerHTML.includes('jsrosenbery@yahoo.com'),
+        },
+        {
+          name: 'search input exists',
+          pass: !!searchInput,
+        },
+      ];
+
+      const failing = tests.filter((test) => !test.pass);
+      if (failing.length) {
+        console.error('Jarpi\'s Design Emporium static site checks failed:', failing);
+      }
+    })();
+  </script>
+</body>
+</html>
